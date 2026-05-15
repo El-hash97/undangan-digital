@@ -1,0 +1,962 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Konfigurasi Undangan Digital</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Great+Vibes&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --cream:      #FAF6EF;
+      --ivory:      #F3EBE0;
+      --gold:       #B8892A;
+      --gold-shine: #D4A843;
+      --rose:       #C8907A;
+      --rose-pale:  #EDD8CC;
+      --mocha:      #2C1A10;
+      --mocha-mid:  #4A2E20;
+      --text:       #281508;
+      --text-soft:  #7A5240;
+      --border:     rgba(184,137,42,0.25);
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--ivory);
+      color: var(--text);
+      font-family: 'Jost', sans-serif;
+      font-weight: 300;
+      min-height: 100vh;
+      padding-bottom: 80px;
+    }
+
+    /* ===== HEADER ===== */
+    .header {
+      background: var(--mocha);
+      background-image: radial-gradient(ellipse at 20% 50%, rgba(184,137,42,.15) 0%, transparent 60%);
+      padding: 18px 24px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 2px 24px rgba(0,0,0,0.3);
+    }
+
+    .header-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      max-width: 760px;
+      margin: 0 auto;
+    }
+
+    .header-brand {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 19px;
+      color: var(--gold-shine);
+      font-weight: 400;
+    }
+
+    .header-brand small {
+      display: block;
+      font-size: 9px;
+      letter-spacing: 3px;
+      color: rgba(255,255,255,.3);
+      font-family: 'Jost', sans-serif;
+      font-weight: 300;
+    }
+
+    .header-btns { display: flex; gap: 10px; align-items: center; }
+
+    .btn-primary {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 10px 22px;
+      background: var(--gold); border: none; border-radius: 5px;
+      color: var(--mocha);
+      font-family: 'Jost', sans-serif; font-size: 12px; font-weight: 600;
+      letter-spacing: 2px; text-transform: uppercase;
+      cursor: pointer; transition: all 0.3s; white-space: nowrap;
+    }
+    .btn-primary:hover { background: var(--gold-shine); transform: translateY(-1px); }
+
+    .btn-outline {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 9px 16px;
+      background: transparent;
+      border: 1.5px solid rgba(184,137,42,.45); border-radius: 5px;
+      color: var(--gold-shine);
+      font-family: 'Jost', sans-serif; font-size: 12px; font-weight: 400;
+      cursor: pointer; transition: all 0.3s; white-space: nowrap;
+      text-decoration: none;
+    }
+    .btn-outline:hover { border-color: var(--gold); background: rgba(184,137,42,.1); }
+
+    /* ===== LAYOUT ===== */
+    .container { max-width: 760px; margin: 0 auto; padding: 28px 20px; }
+
+    .progress-bar {
+      height: 3px; background: rgba(184,137,42,.15);
+      border-radius: 2px; margin-bottom: 28px; overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%; width: 0%;
+      background: linear-gradient(90deg, var(--gold), var(--gold-shine));
+      border-radius: 2px; transition: width 0.5s ease;
+    }
+
+    /* ===== CARD ===== */
+    .card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      margin-bottom: 18px;
+      overflow: hidden;
+      transition: box-shadow 0.3s;
+    }
+    .card:hover { box-shadow: 0 4px 24px rgba(44,26,16,.07); }
+
+    .card-head {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 16px 22px;
+      background: linear-gradient(135deg, var(--cream), var(--ivory));
+      border-bottom: 1px solid var(--border);
+      cursor: pointer; user-select: none;
+    }
+
+    .card-head-left { display: flex; align-items: center; gap: 12px; }
+
+    .card-icon {
+      width: 36px; height: 36px; border-radius: 8px;
+      background: var(--mocha);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 16px; flex-shrink: 0;
+    }
+
+    .card-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 18px; font-weight: 600; color: var(--mocha);
+    }
+    .card-sub { font-size: 11.5px; color: var(--text-soft); margin-top: 1px; }
+
+    .card-arrow { font-size: 18px; color: var(--gold); transition: transform 0.3s; }
+    .card.collapsed .card-arrow { transform: rotate(-90deg); }
+    .card.collapsed .card-body { display: none; }
+
+    .card-body { padding: 22px; }
+
+    /* ===== FORM ===== */
+    .row { display: grid; gap: 14px; margin-bottom: 14px; }
+    .row-2 { grid-template-columns: 1fr 1fr; }
+    .row-3 { grid-template-columns: 1fr 1fr 1fr; }
+    .row-1 { grid-template-columns: 1fr; }
+
+    @media (max-width: 540px) { .row-2, .row-3 { grid-template-columns: 1fr; } }
+
+    .fgroup { display: flex; flex-direction: column; gap: 5px; }
+
+    .flabel {
+      font-size: 10.5px; font-weight: 500;
+      letter-spacing: 1.5px; text-transform: uppercase;
+      color: var(--text-soft);
+    }
+    .flabel .req { color: var(--rose); margin-left: 2px; }
+
+    .finput {
+      padding: 10px 13px;
+      border: 1.5px solid var(--border); border-radius: 7px;
+      background: #fff; color: var(--text);
+      font-family: 'Jost', sans-serif; font-size: 13.5px; font-weight: 400;
+      outline: none; transition: border-color 0.25s, box-shadow 0.25s;
+      width: 100%;
+    }
+    .finput:focus { border-color: var(--gold); box-shadow: 0 0 0 3px rgba(184,137,42,.1); }
+    .finput::placeholder { color: rgba(44,26,16,.28); }
+
+    .fhint { font-size: 11px; color: var(--text-soft); line-height: 1.5; margin-top: 3px; }
+
+    .note {
+      background: rgba(184,137,42,.08);
+      border-left: 3px solid var(--gold);
+      border-radius: 0 6px 6px 0;
+      padding: 9px 13px;
+      font-size: 12px; color: var(--text-soft);
+      margin-bottom: 16px; line-height: 1.6;
+    }
+
+    /* ===== PHOTO UPLOAD ===== */
+    .photo-area {
+      border: 2px dashed var(--border); border-radius: 10px;
+      padding: 18px; text-align: center;
+      cursor: pointer; transition: all 0.3s;
+      background: var(--ivory); position: relative;
+    }
+    .photo-area:hover { border-color: var(--gold); background: rgba(184,137,42,.04); }
+    .photo-area.filled { border-style: solid; border-color: var(--gold); padding: 6px; }
+    .photo-area input[type="file"] {
+      position: absolute; inset: 0; opacity: 0;
+      cursor: pointer; width: 100%; height: 100%;
+    }
+    .photo-preview { width: 100%; max-height: 190px; object-fit: cover; border-radius: 6px; display: none; }
+    .photo-ph-icon { font-size: 34px; opacity: 0.38; margin-bottom: 6px; }
+    .photo-ph-text { font-size: 12px; color: var(--text-soft); }
+    .photo-ph-text strong { color: var(--gold); font-weight: 500; }
+    .photo-remove-btn {
+      display: none; margin-top: 7px;
+      padding: 5px 13px; background: #fee; border: 1px solid #fcc;
+      border-radius: 5px; color: #c33; font-size: 11px; cursor: pointer;
+      position: relative; z-index: 10;
+    }
+    .photo-remove-btn:hover { background: #fdd; }
+
+    /* ===== MUSIC ===== */
+    .tab-group {
+      display: flex; border-radius: 8px; overflow: hidden;
+      border: 1px solid var(--border); margin-bottom: 14px;
+    }
+    .tab-btn {
+      flex: 1; padding: 10px; background: var(--ivory);
+      border: none; font-size: 12px; cursor: pointer;
+      color: var(--text-soft); font-family: 'Jost', sans-serif;
+      transition: all 0.2s;
+    }
+    .tab-btn.active { background: var(--mocha); color: var(--gold-shine); font-weight: 500; }
+
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    .music-area {
+      border: 2px dashed var(--border); border-radius: 10px;
+      padding: 16px 20px; cursor: pointer; transition: all 0.3s;
+      background: var(--ivory); position: relative;
+      display: flex; align-items: center; gap: 14px;
+    }
+    .music-area:hover { border-color: var(--gold); }
+    .music-area.filled { border-style: solid; border-color: var(--gold); }
+    .music-area input[type="file"] {
+      position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%;
+    }
+    .music-icon { width: 44px; height: 44px; border-radius: 50%; background: var(--mocha); display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0; }
+    .music-info-wrap { flex: 1; min-width: 0; }
+    .music-filename { font-size: 13px; font-weight: 500; color: var(--mocha); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .music-filesize { font-size: 11px; color: var(--text-soft); margin-top: 1px; }
+    .music-rm { padding: 6px 11px; background: #fee; border: 1px solid #fcc; border-radius: 5px; color: #c33; font-size: 11px; cursor: pointer; flex-shrink: 0; position: relative; z-index: 10; display: none; }
+
+    /* ===== DYNAMIC ITEMS ===== */
+    .dyn-item {
+      background: var(--ivory); border: 1px solid var(--border);
+      border-radius: 8px; padding: 16px; margin-bottom: 12px;
+    }
+    .dyn-hdr { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+    .dyn-title { font-family: 'Cormorant Garamond', serif; font-size: 16px; color: var(--mocha-mid); }
+    .btn-rm {
+      padding: 5px 10px; background: transparent; border: 1px solid #fcc;
+      border-radius: 4px; color: #c33; font-size: 11px; cursor: pointer; transition: all 0.2s;
+    }
+    .btn-rm:hover { background: #fee; }
+    .btn-add {
+      display: flex; align-items: center; gap: 6px;
+      padding: 10px 18px; width: 100%; justify-content: center;
+      background: var(--ivory); border: 1.5px dashed var(--border); border-radius: 7px;
+      color: var(--gold); font-family: 'Jost', sans-serif; font-size: 12.5px;
+      cursor: pointer; transition: all 0.3s; margin-top: 4px;
+    }
+    .btn-add:hover { border-color: var(--gold); background: rgba(184,137,42,.05); }
+
+    /* ===== GALLERY ===== */
+    .gallery-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    @media (max-width: 460px) { .gallery-grid { grid-template-columns: repeat(2, 1fr); } }
+
+    .gslot {
+      aspect-ratio: 1; border: 2px dashed var(--border); border-radius: 8px;
+      overflow: hidden; position: relative; cursor: pointer;
+      background: var(--ivory); transition: all 0.3s;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+    }
+    .gslot:hover { border-color: var(--gold); }
+    .gslot.filled { border-style: solid; border-color: var(--gold); }
+    .gslot input[type="file"] { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%; }
+    .gslot img { width: 100%; height: 100%; object-fit: cover; display: none; }
+    .gslot.filled img { display: block; }
+    .gslot-icon { font-size: 22px; opacity: 0.3; }
+    .gslot-label { font-size: 10px; color: var(--text-soft); margin-top: 4px; }
+    .gslot.filled .gslot-icon,
+    .gslot.filled .gslot-label { display: none; }
+    .gslot-rm {
+      position: absolute; top: 4px; right: 4px; width: 22px; height: 22px;
+      background: rgba(200,0,0,.85); border: none; border-radius: 50%;
+      color: #fff; font-size: 11px; cursor: pointer;
+      display: none; align-items: center; justify-content: center;
+      z-index: 10; line-height: 1;
+    }
+    .gslot.filled .gslot-rm { display: flex; }
+
+    /* ===== SAVE BAR ===== */
+    .save-bar {
+      position: fixed; bottom: 0; left: 0; right: 0;
+      background: var(--mocha); border-top: 1px solid rgba(184,137,42,.3);
+      padding: 14px 24px;
+      display: flex; align-items: center; justify-content: center; gap: 12px;
+      z-index: 200; box-shadow: 0 -4px 24px rgba(0,0,0,0.2);
+    }
+    .save-bar-hint { font-size: 12px; color: rgba(255,255,255,.4); }
+
+    /* ===== TOAST ===== */
+    #toast {
+      position: fixed; bottom: 76px; left: 50%;
+      transform: translateX(-50%) translateY(60px);
+      background: var(--mocha); color: #fff;
+      padding: 13px 26px; border-radius: 50px; font-size: 13.5px;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+      border: 1px solid rgba(184,137,42,.35);
+      z-index: 9999; transition: transform 0.4s cubic-bezier(.34,1.56,.64,1), opacity 0.4s;
+      opacity: 0; white-space: nowrap;
+    }
+    #toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+  </style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="header">
+  <div class="header-inner">
+    <div class="header-brand">
+      &#10022; Undangan Digital
+      <small>PANEL KONFIGURASI</small>
+    </div>
+    <div class="header-btns">
+      <a href="index.html" class="btn-outline" target="_blank">&#128065; Preview</a>
+      <button class="btn-primary" onclick="saveAndOpen()">&#10003; Simpan &amp; Buka</button>
+    </div>
+  </div>
+</header>
+
+<div class="container">
+
+  <div class="progress-bar"><div class="progress-fill" id="pFill"></div></div>
+
+  <!-- MEMPELAI PRIA -->
+  <div class="card" id="card-groom">
+    <div class="card-head" onclick="toggleCard('groom')">
+      <div class="card-head-left">
+        <div class="card-icon">&#129333;</div>
+        <div>
+          <div class="card-title">Mempelai Pria</div>
+          <div class="card-sub">Nama panggilan, lengkap, dan orang tua</div>
+        </div>
+      </div>
+      <span class="card-arrow">&#8964;</span>
+    </div>
+    <div class="card-body">
+      <div class="row row-2">
+        <div class="fgroup">
+          <label class="flabel">Nama Panggilan <span class="req">*</span></label>
+          <input class="finput" id="groomName" type="text" placeholder="contoh: Budi" oninput="updateProgress()">
+          <span class="fhint">Tampil besar di undangan (script font)</span>
+        </div>
+        <div class="fgroup">
+          <label class="flabel">Nama Lengkap</label>
+          <input class="finput" id="groomFullName" type="text" placeholder="contoh: Budi Santoso, S.T.">
+        </div>
+      </div>
+      <div class="row row-1">
+        <div class="fgroup">
+          <label class="flabel">Nama Orang Tua</label>
+          <input class="finput" id="groomParents" type="text" placeholder="Putra dari Bapak Hasan &amp; Ibu Sari">
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MEMPELAI WANITA -->
+  <div class="card" id="card-bride">
+    <div class="card-head" onclick="toggleCard('bride')">
+      <div class="card-head-left">
+        <div class="card-icon">&#128112;</div>
+        <div>
+          <div class="card-title">Mempelai Wanita</div>
+          <div class="card-sub">Nama panggilan, lengkap, dan orang tua</div>
+        </div>
+      </div>
+      <span class="card-arrow">&#8964;</span>
+    </div>
+    <div class="card-body">
+      <div class="row row-2">
+        <div class="fgroup">
+          <label class="flabel">Nama Panggilan <span class="req">*</span></label>
+          <input class="finput" id="brideName" type="text" placeholder="contoh: Ani" oninput="updateProgress()">
+          <span class="fhint">Tampil besar di undangan (script font)</span>
+        </div>
+        <div class="fgroup">
+          <label class="flabel">Nama Lengkap</label>
+          <input class="finput" id="brideFullName" type="text" placeholder="contoh: Ani Rahayu, S.Pd.">
+        </div>
+      </div>
+      <div class="row row-1">
+        <div class="fgroup">
+          <label class="flabel">Nama Orang Tua</label>
+          <input class="finput" id="brideParents" type="text" placeholder="Putri dari Bapak Joko &amp; Ibu Dewi">
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FOTO -->
+  <div class="card" id="card-photos">
+    <div class="card-head" onclick="toggleCard('photos')">
+      <div class="card-head-left">
+        <div class="card-icon">&#128247;</div>
+        <div>
+          <div class="card-title">Foto Mempelai</div>
+          <div class="card-sub">Foto profil pria dan wanita</div>
+        </div>
+      </div>
+      <span class="card-arrow">&#8964;</span>
+    </div>
+    <div class="card-body">
+      <div class="note">Idealnya foto <strong>portrait (4:5)</strong>, ukuran &le;2MB per foto agar tidak lambat.</div>
+      <div class="row row-2">
+        <div class="fgroup">
+          <label class="flabel">Foto Mempelai Pria</label>
+          <div class="photo-area" id="area-groom">
+            <input type="file" accept="image/*" onchange="pickPhoto(event,'groom')">
+            <img class="photo-preview" id="prev-groom" alt="">
+            <div class="photo-ph-icon" id="icon-groom">&#129333;</div>
+            <div class="photo-ph-text" id="txt-groom"><strong>Klik untuk pilih</strong><br>JPG, PNG, WebP</div>
+            <button class="photo-remove-btn" id="rm-groom" onclick="clearPhoto(event,'groom')">&#10005; Hapus</button>
+          </div>
+        </div>
+        <div class="fgroup">
+          <label class="flabel">Foto Mempelai Wanita</label>
+          <div class="photo-area" id="area-bride">
+            <input type="file" accept="image/*" onchange="pickPhoto(event,'bride')">
+            <img class="photo-preview" id="prev-bride" alt="">
+            <div class="photo-ph-icon" id="icon-bride">&#128112;</div>
+            <div class="photo-ph-text" id="txt-bride"><strong>Klik untuk pilih</strong><br>JPG, PNG, WebP</div>
+            <button class="photo-remove-btn" id="rm-bride" onclick="clearPhoto(event,'bride')">&#10005; Hapus</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MUSIK -->
+  <div class="card" id="card-music">
+    <div class="card-head" onclick="toggleCard('music')">
+      <div class="card-head-left">
+        <div class="card-icon">&#127925;</div>
+        <div>
+          <div class="card-title">Musik Latar</div>
+          <div class="card-sub">Diputar otomatis saat undangan dibuka</div>
+        </div>
+      </div>
+      <span class="card-arrow">&#8964;</span>
+    </div>
+    <div class="card-body">
+      <div class="tab-group">
+        <button class="tab-btn active" id="tbUpload" onclick="switchMusicTab('upload')">&#128190; Upload File</button>
+        <button class="tab-btn" id="tbUrl" onclick="switchMusicTab('url')">&#127760; Gunakan URL</button>
+      </div>
+
+      <div class="tab-panel active" id="pUpload">
+        <div class="music-area" id="mArea">
+          <input type="file" accept="audio/*" onchange="pickMusic(event)">
+          <div class="music-icon">&#127925;</div>
+          <div class="music-info-wrap">
+            <div class="music-filename" id="mName">Klik untuk pilih file musik</div>
+            <div class="music-filesize" id="mSize">MP3, OGG, AAC &mdash; maks. 8MB</div>
+          </div>
+          <button class="music-rm" id="mRm" onclick="clearMusic(event)">&#10005;</button>
+        </div>
+        <span class="fhint" style="margin-top:8px;display:block;">File disimpan di browser (localStorage). Jika &gt;8MB gunakan tab URL.</span>
+      </div>
+
+      <div class="tab-panel" id="pUrl">
+        <div class="fgroup">
+          <label class="flabel">URL Musik</label>
+          <input class="finput" id="musicUrl" type="url" placeholder="https://example.com/lagu.mp3">
+          <span class="fhint">URL file audio yang bisa diakses publik.</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ACARA -->
+  <div class="card" id="card-events">
+    <div class="card-head" onclick="toggleCard('events')">
+      <div class="card-head-left">
+        <div class="card-icon">&#128197;</div>
+        <div>
+          <div class="card-title">Detail Acara</div>
+          <div class="card-sub">Akad, resepsi, dan tanggal untuk countdown</div>
+        </div>
+      </div>
+      <span class="card-arrow">&#8964;</span>
+    </div>
+    <div class="card-body">
+      <div class="row row-1" style="margin-bottom:18px;">
+        <div class="fgroup">
+          <label class="flabel">Tanggal Pernikahan <span class="req">*</span></label>
+          <input class="finput" id="weddingDate" type="date" oninput="updateProgress()">
+          <span class="fhint">Digunakan untuk countdown timer di undangan</span>
+        </div>
+      </div>
+      <div id="eventsContainer"></div>
+      <button class="btn-add" onclick="addEvent()">&#43; Tambah Acara</button>
+    </div>
+  </div>
+
+  <!-- REKENING -->
+  <div class="card" id="card-bank">
+    <div class="card-head" onclick="toggleCard('bank')">
+      <div class="card-head-left">
+        <div class="card-icon">&#127974;</div>
+        <div>
+          <div class="card-title">Rekening Hadiah</div>
+          <div class="card-sub">Info transfer (opsional, bisa dikosongkan)</div>
+        </div>
+      </div>
+      <span class="card-arrow">&#8964;</span>
+    </div>
+    <div class="card-body">
+      <div id="bankContainer"></div>
+      <button class="btn-add" onclick="addBank()">&#43; Tambah Rekening</button>
+    </div>
+  </div>
+
+  <!-- GALERI -->
+  <div class="card" id="card-gallery">
+    <div class="card-head" onclick="toggleCard('gallery')">
+      <div class="card-head-left">
+        <div class="card-icon">&#128444;</div>
+        <div>
+          <div class="card-title">Galeri Foto</div>
+          <div class="card-sub">6 foto kenangan (grid 3 kolom)</div>
+        </div>
+      </div>
+      <span class="card-arrow">&#8964;</span>
+    </div>
+    <div class="card-body">
+      <div class="note">Rasio <strong>1:1 (persegi)</strong> paling bagus. Maks. 2MB per foto.</div>
+      <div class="gallery-grid" id="galleryGrid"></div>
+    </div>
+  </div>
+
+</div><!-- /container -->
+
+<!-- SAVE BAR -->
+<div class="save-bar">
+  <span class="save-bar-hint" id="saveHint">Isi data di atas lalu simpan</span>
+  <a href="index.html" class="btn-outline" target="_blank">&#128065; Preview</a>
+  <button class="btn-primary" onclick="saveAndOpen()">&#10003;&nbsp; Simpan &amp; Buka Undangan</button>
+</div>
+
+<div id="toast"></div>
+
+<script>
+/* ================================================================
+   STORAGE KEY — harus sama dengan yang dibaca index.html
+================================================================ */
+var CKEY = 'undangan_config_v1';
+
+/* ================================================================
+   TEMP DATA (binary, belum tersimpan)
+================================================================ */
+var tmp = {
+  groomPhoto: null,
+  bridePhoto: null,
+  music:      null,   // { data, name, size }
+  musicTab:   'upload',
+  gallery:    [null,null,null,null,null,null],
+};
+
+/* ================================================================
+   LOAD & POPULATE
+================================================================ */
+function loadSaved() {
+  try { return JSON.parse(localStorage.getItem(CKEY) || '{}'); }
+  catch(e) { return {}; }
+}
+
+function populateForm() {
+  var c = loadSaved();
+
+  set('groomName',     c.groomName     || '');
+  set('groomFullName', c.groomFullName || '');
+  set('groomParents',  c.groomParents  || '');
+  set('brideName',     c.brideName     || '');
+  set('brideFullName', c.brideFullName || '');
+  set('brideParents',  c.brideParents  || '');
+  set('weddingDate',   c.weddingDate   || '');
+
+  if (c.groomPhoto) applyPhotoPreview('groom', c.groomPhoto);
+  if (c.bridePhoto) applyPhotoPreview('bride', c.bridePhoto);
+
+  if (c.musicData) {
+    tmp.music = { data: c.musicData, name: c.musicName || 'File musik', size: 0 };
+    showMusicUI(c.musicName || 'File musik', 'Tersimpan');
+    tmp.musicTab = 'upload';
+  } else if (c.musicUrl) {
+    set('musicUrl', c.musicUrl);
+    switchMusicTab('url');
+  }
+
+  var events = c.events;
+  if (!events || !events.length) {
+    events = [
+      { title:'Akad Nikah',         date:'', time:'07:00 WIB',         venue:'', address:'', mapsUrl:'' },
+      { title:'Resepsi Pernikahan', date:'', time:'08:00 – 12:00 WIB', venue:'', address:'', mapsUrl:'' },
+    ];
+  }
+  events.forEach(function(ev) { addEvent(ev); });
+
+  (c.bankAccounts || []).forEach(function(b) { addBank(b); });
+
+  var gallery = c.gallery || [];
+  for (var i = 0; i < 6; i++) {
+    if (gallery[i]) {
+      tmp.gallery[i] = gallery[i];
+      applyGallerySlot(i, gallery[i]);
+    }
+  }
+}
+
+/* ================================================================
+   SAVE
+================================================================ */
+function buildConfig() {
+  var events = [];
+  document.querySelectorAll('.ev-item').forEach(function(el) {
+    events.push({
+      title:   el.querySelector('.ev-t').value,
+      date:    el.querySelector('.ev-d').value,
+      time:    el.querySelector('.ev-tm').value,
+      venue:   el.querySelector('.ev-v').value,
+      address: el.querySelector('.ev-a').value,
+      mapsUrl: el.querySelector('.ev-m').value,
+    });
+  });
+
+  var banks = [];
+  document.querySelectorAll('.bank-item').forEach(function(el) {
+    var bank = el.querySelector('.bk-n').value;
+    var num  = el.querySelector('.bk-num').value;
+    var name = el.querySelector('.bk-h').value;
+    if (bank || num) banks.push({ bank:bank, number:num, name:name });
+  });
+
+  var cfg = {
+    groomName:     g('groomName'),
+    groomFullName: g('groomFullName'),
+    groomParents:  g('groomParents'),
+    brideName:     g('brideName'),
+    brideFullName: g('brideFullName'),
+    brideParents:  g('brideParents'),
+    weddingDate:   g('weddingDate'),
+    events:        events,
+    bankAccounts:  banks,
+    gallery:       tmp.gallery.slice(),
+    musicTab:      tmp.musicTab,
+  };
+
+  if (tmp.groomPhoto) cfg.groomPhoto = tmp.groomPhoto;
+  if (tmp.bridePhoto) cfg.bridePhoto = tmp.bridePhoto;
+
+  if (tmp.musicTab === 'upload' && tmp.music) {
+    cfg.musicData = tmp.music.data;
+    cfg.musicName = tmp.music.name;
+    cfg.musicUrl  = '';
+  } else if (tmp.musicTab === 'url') {
+    cfg.musicUrl  = g('musicUrl');
+    cfg.musicData = null;
+    cfg.musicName = '';
+  }
+
+  return cfg;
+}
+
+function doSave() {
+  var cfg = buildConfig();
+  try {
+    localStorage.setItem(CKEY, JSON.stringify(cfg));
+    return true;
+  } catch(e) {
+    if (e.name === 'QuotaExceededError') {
+      toast('&#10060; Penyimpanan penuh! Kurangi ukuran foto.', 4000);
+      return false;
+    }
+    return false;
+  }
+}
+
+function saveAndOpen() {
+  if (!g('groomName') || !g('brideName')) {
+    toast('&#9888; Nama mempelai pria &amp; wanita harus diisi!', 3000);
+    return;
+  }
+  var ok = doSave();
+  if (ok) {
+    document.getElementById('saveHint').textContent = 'Tersimpan ✓';
+    toast('&#10003; Berhasil disimpan! Membuka undangan...', 2000);
+    setTimeout(function() { window.open('index.html', '_blank'); }, 1300);
+  }
+}
+
+/* ================================================================
+   PHOTO
+================================================================ */
+function pickPhoto(e, who) {
+  var file = e.target.files[0];
+  if (!file) return;
+  if (file.size > 3 * 1024 * 1024) {
+    toast('&#9888; Foto terlalu besar (maks. 3MB). Kompres dulu.', 3500);
+    return;
+  }
+  var r = new FileReader();
+  r.onload = function(ev) { applyPhotoPreview(who, ev.target.result); };
+  r.readAsDataURL(file);
+}
+
+function applyPhotoPreview(who, src) {
+  var area = id('area-'+who);
+  var prev = id('prev-'+who);
+  var icon = id('icon-'+who);
+  var txt  = id('txt-'+who);
+  var rm   = id('rm-'+who);
+  prev.src = src; prev.style.display = 'block';
+  icon.style.display = 'none'; txt.style.display = 'none';
+  rm.style.display = 'inline-block';
+  area.classList.add('filled');
+  tmp[who + 'Photo'] = src;
+}
+
+function clearPhoto(e, who) {
+  e.stopPropagation();
+  var area = id('area-'+who);
+  var prev = id('prev-'+who);
+  var icon = id('icon-'+who);
+  var txt  = id('txt-'+who);
+  var rm   = id('rm-'+who);
+  prev.style.display = 'none'; prev.src = '';
+  icon.style.display = ''; txt.style.display = '';
+  rm.style.display = 'none';
+  area.classList.remove('filled');
+  tmp[who + 'Photo'] = null;
+  area.querySelector('input[type="file"]').value = '';
+}
+
+/* ================================================================
+   MUSIC
+================================================================ */
+function switchMusicTab(tab) {
+  tmp.musicTab = tab;
+  id('tbUpload').classList.toggle('active', tab === 'upload');
+  id('tbUrl').classList.toggle('active', tab === 'url');
+  id('pUpload').classList.toggle('active', tab === 'upload');
+  id('pUrl').classList.toggle('active', tab === 'url');
+}
+
+function pickMusic(e) {
+  var file = e.target.files[0];
+  if (!file) return;
+  if (file.size > 8 * 1024 * 1024) {
+    toast('&#9888; File terlalu besar (maks. 8MB). Gunakan tab URL.', 4000);
+    e.target.value = '';
+    return;
+  }
+  var r = new FileReader();
+  r.onload = function(ev) {
+    tmp.music = { data: ev.target.result, name: file.name, size: file.size };
+    showMusicUI(file.name, fmtSize(file.size));
+  };
+  r.readAsDataURL(file);
+}
+
+function showMusicUI(name, size) {
+  id('mName').textContent = name;
+  id('mSize').textContent = size;
+  id('mRm').style.display = 'flex';
+  id('mArea').classList.add('filled');
+}
+
+function clearMusic(e) {
+  e.stopPropagation();
+  id('mName').textContent = 'Klik untuk pilih file musik';
+  id('mSize').textContent = 'MP3, OGG, AAC — maks. 8MB';
+  id('mRm').style.display = 'none';
+  id('mArea').classList.remove('filled');
+  tmp.music = null;
+  id('mArea').querySelector('input[type="file"]').value = '';
+}
+
+function fmtSize(b) {
+  if (b < 1024) return b + ' B';
+  if (b < 1048576) return (b/1024).toFixed(1) + ' KB';
+  return (b/1048576).toFixed(1) + ' MB';
+}
+
+/* ================================================================
+   EVENTS (dynamic)
+================================================================ */
+var evCount = 0;
+
+function addEvent(data) {
+  var d = data || {};
+  var n = ++evCount;
+  var container = id('eventsContainer');
+  var div = document.createElement('div');
+  div.className = 'dyn-item ev-item';
+  div.innerHTML =
+    '<div class="dyn-hdr">' +
+      '<div class="dyn-title">Acara ' + n + '</div>' +
+      '<button class="btn-rm" onclick="this.closest(\'.ev-item\').remove()">&#10005; Hapus</button>' +
+    '</div>' +
+    '<div class="row row-2">' +
+      '<div class="fgroup"><label class="flabel">Nama Acara</label>' +
+        '<input class="finput ev-t" type="text" value="' + esc(d.title||'') + '" placeholder="Akad Nikah"></div>' +
+      '<div class="fgroup"><label class="flabel">Waktu</label>' +
+        '<input class="finput ev-tm" type="text" value="' + esc(d.time||'') + '" placeholder="07:00 WIB"></div>' +
+    '</div>' +
+    '<div class="row row-1">' +
+      '<div class="fgroup"><label class="flabel">Tanggal (teks)</label>' +
+        '<input class="finput ev-d" type="text" value="' + esc(d.date||'') + '" placeholder="Jumat, 13 Juni 2025"></div>' +
+    '</div>' +
+    '<div class="row row-1">' +
+      '<div class="fgroup"><label class="flabel">Nama Tempat</label>' +
+        '<input class="finput ev-v" type="text" value="' + esc(d.venue||'') + '" placeholder="Masjid Al-Ikhlas"></div>' +
+    '</div>' +
+    '<div class="row row-1">' +
+      '<div class="fgroup"><label class="flabel">Alamat</label>' +
+        '<input class="finput ev-a" type="text" value="' + esc(d.address||'') + '" placeholder="Jl. Merdeka No. 1..."></div>' +
+    '</div>' +
+    '<div class="row row-1">' +
+      '<div class="fgroup"><label class="flabel">Link Google Maps (opsional)</label>' +
+        '<input class="finput ev-m" type="url" value="' + esc(d.mapsUrl||'') + '" placeholder="https://maps.google.com/..."></div>' +
+    '</div>';
+  container.appendChild(div);
+}
+
+/* ================================================================
+   BANK (dynamic)
+================================================================ */
+var bkCount = 0;
+
+function addBank(data) {
+  var d = data || {};
+  var n = ++bkCount;
+  var container = id('bankContainer');
+  var div = document.createElement('div');
+  div.className = 'dyn-item bank-item';
+  div.innerHTML =
+    '<div class="dyn-hdr">' +
+      '<div class="dyn-title">Rekening ' + n + '</div>' +
+      '<button class="btn-rm" onclick="this.closest(\'.bank-item\').remove()">&#10005; Hapus</button>' +
+    '</div>' +
+    '<div class="row row-3">' +
+      '<div class="fgroup"><label class="flabel">Nama Bank</label>' +
+        '<input class="finput bk-n" type="text" value="' + esc(d.bank||'') + '" placeholder="BCA / BNI / Mandiri"></div>' +
+      '<div class="fgroup"><label class="flabel">Nomor Rekening</label>' +
+        '<input class="finput bk-num" type="text" value="' + esc(d.number||'') + '" placeholder="1234567890"></div>' +
+      '<div class="fgroup"><label class="flabel">Atas Nama</label>' +
+        '<input class="finput bk-h" type="text" value="' + esc(d.name||'') + '" placeholder="Nama Pemilik"></div>' +
+    '</div>';
+  container.appendChild(div);
+}
+
+/* ================================================================
+   GALLERY
+================================================================ */
+function initGallery() {
+  var grid = id('galleryGrid');
+  grid.innerHTML = '';
+  for (var i = 0; i < 6; i++) createGallerySlot(i);
+}
+
+function createGallerySlot(i) {
+  var grid = id('galleryGrid');
+  var div = document.createElement('div');
+  div.className = 'gslot';
+  div.id = 'gs-' + i;
+  div.innerHTML =
+    '<input type="file" accept="image/*" onchange="pickGallery(event,' + i + ')">' +
+    '<img id="gi-' + i + '" src="" alt="">' +
+    '<div class="gslot-icon">&#127800;</div>' +
+    '<div class="gslot-label">Foto ' + (i+1) + '</div>' +
+    '<button class="gslot-rm" onclick="clearGallery(event,' + i + ')">&#10005;</button>';
+  grid.appendChild(div);
+}
+
+function pickGallery(e, i) {
+  var file = e.target.files[0];
+  if (!file) return;
+  if (file.size > 2 * 1024 * 1024) {
+    toast('&#9888; Foto terlalu besar (maks. 2MB)', 3000);
+    return;
+  }
+  var r = new FileReader();
+  r.onload = function(ev) { applyGallerySlot(i, ev.target.result); };
+  r.readAsDataURL(file);
+}
+
+function applyGallerySlot(i, src) {
+  var slot = id('gs-'+i);
+  var img  = id('gi-'+i);
+  if (!slot || !img) return;
+  img.src = src;
+  slot.classList.add('filled');
+  tmp.gallery[i] = src;
+}
+
+function clearGallery(e, i) {
+  e.stopPropagation();
+  var slot = id('gs-'+i);
+  var img  = id('gi-'+i);
+  img.src = ''; slot.classList.remove('filled');
+  tmp.gallery[i] = null;
+  slot.querySelector('input[type="file"]').value = '';
+}
+
+/* ================================================================
+   UI HELPERS
+================================================================ */
+function toggleCard(name) {
+  id('card-' + name).classList.toggle('collapsed');
+}
+
+function toast(msg, dur) {
+  var t = id('toast');
+  t.innerHTML = msg;
+  t.classList.add('show');
+  clearTimeout(window._tt);
+  window._tt = setTimeout(function() { t.classList.remove('show'); }, dur || 2500);
+}
+
+function updateProgress() {
+  var fields = [g('groomName'), g('brideName'), g('weddingDate')];
+  var pct = Math.round(fields.filter(Boolean).length / fields.length * 100);
+  id('pFill').style.width = pct + '%';
+  id('saveHint').textContent = pct === 100 ? 'Siap disimpan ✓' : 'Isi data di atas lalu simpan';
+}
+
+function id(x) { return document.getElementById(x); }
+function g(x)  { var el = id(x); return el ? el.value.trim() : ''; }
+function set(x, v) { var el = id(x); if (el) el.value = v; }
+
+function esc(s) {
+  return String(s)
+    .replace(/&/g,'&amp;').replace(/"/g,'&quot;')
+    .replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+/* ================================================================
+   INIT
+================================================================ */
+document.addEventListener('DOMContentLoaded', function() {
+  initGallery();
+  populateForm();
+  updateProgress();
+});
+</script>
+</body>
+</html>
